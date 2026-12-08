@@ -145,18 +145,25 @@ export function HeroSection() {
             {/* Actions principales */}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
-                href="#simulateur"
+                href="#demo"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E5A93C] px-5 py-2.5 text-sm font-semibold text-[#0B0E14] transition-colors duration-150 hover:bg-[#EEB952] active:bg-[#D59729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C] whitespace-nowrap shrink-0"
               >
-                Explorer le plateau 9×9
+                Jouer à la démo
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
               <a
-                href="#personnages"
+                href="#simulateur"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-white/[0.14] bg-[#121722] px-5 py-2.5 text-sm font-medium text-[#F3F5F8] transition-colors duration-150 hover:border-white/30 hover:bg-[#1A2232] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] whitespace-nowrap shrink-0"
               >
-                Découvrir les personnages
+                Scénarios tactiques
+              </a>
+
+              <a
+                href="#personnages"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-white/[0.1] bg-transparent px-4 py-2.5 text-sm font-medium text-[#9AA5B8] transition-colors duration-150 hover:border-white/25 hover:text-[#F3F5F8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8] whitespace-nowrap shrink-0"
+              >
+                Les 16 pions
               </a>
             </div>
           </div>
