@@ -9,7 +9,8 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { href: '#concept', label: 'Concept' },
   { href: '#regles', label: 'Règles' },
-  { href: '#simulateur', label: 'Simulateur 9×9' },
+  { href: '#demo', label: 'Démo jouable' },
+  { href: '#simulateur', label: 'Scénarios' },
   { href: '#personnages', label: 'Personnages' },
   { href: '#bande-annonce', label: 'Bande-Annonce' },
 ];
@@ -31,7 +32,7 @@ export function Navbar() {
         {/* Zone 2 : Liens de navigation concis sur une seule ligne */}
         <nav
           aria-label="Navigation principale"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#9AA5B8]"
+          className="hidden md:flex items-center gap-6 text-sm font-medium text-[#9AA5B8]"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -47,10 +48,10 @@ export function Navbar() {
         {/* Zone 3 : Action principale + bouton mobile */}
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href="#simulateur"
+            href="#demo"
             className="hidden sm:inline-flex items-center justify-center rounded-md bg-[#E5A93C] px-4 py-2 text-sm font-semibold text-[#0B0E14] transition-colors duration-150 hover:bg-[#EEB952] active:bg-[#D59729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C] whitespace-nowrap shrink-0"
           >
-            Explorer le plateau
+            Jouer à la démo
           </a>
 
           <button

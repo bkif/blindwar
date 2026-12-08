@@ -1,6 +1,7 @@
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { GameRulesSection } from './components/GameRulesSection';
+import { PlayableDemoSection } from './components/PlayableDemoSection';
 import { TacticalBoardSimulator } from './components/TacticalBoardSimulator';
 import { CharacterRosterSection } from './components/CharacterRosterSection';
 import { TrailerConceptSection } from './components/TrailerConceptSection';
@@ -21,6 +22,7 @@ export function App() {
       <main id="contenu-principal">
         <HeroSection />
         <GameRulesSection />
+        <PlayableDemoSection />
         <TacticalBoardSimulator />
         <CharacterRosterSection />
         <TrailerConceptSection />

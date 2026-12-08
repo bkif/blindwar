@@ -33,10 +33,16 @@ export function Footer() {
               Règles & Mécaniques
             </a>
             <a
+              href="#demo"
+              className="transition-colors hover:text-[#F3F5F8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C]"
+            >
+              Démo jouable
+            </a>
+            <a
               href="#simulateur"
               className="transition-colors hover:text-[#F3F5F8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C]"
             >
-              Simulateur 9×9
+              Scénarios 9×9
             </a>
             <a
               href="#personnages"
