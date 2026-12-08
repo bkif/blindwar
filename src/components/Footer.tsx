@@ -11,8 +11,8 @@ export function Footer() {
               Blind War — Jeu de stratégie asymétrique à information cachée — Version de conception
             </p>
             <p className="mt-3 text-xs leading-relaxed text-[#9AA5B8]/80">
-              Les règles, portées, délais de récupération et personnages signalés comme concepts en
-              cours sont susceptibles d’évoluer au fil des séances de playtest.
+              Document de travail (v1.0) : les règles, portées, délais de récupération et points
+              marqués « à préciser » restent susceptibles d’évoluer au fil des séances de playtest.
             </p>
           </div>
 
@@ -55,7 +55,7 @@ export function Footer() {
 
         <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-[#9AA5B8]/75 sm:flex-row sm:items-center">
           <p>Observe. Déduis. Mémorise. Attaque.</p>
-          <p>Plateau 9 × 9 · 16 personnages documentés · Projet en développement actif</p>
+          <p>Plateau 9 × 9 · 16 pions documentés · Référentiel de conception v1.0</p>
         </div>
       </div>
     </footer>
