@@ -148,7 +148,7 @@ export function HeroSection() {
                 href="#demo"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E5A93C] px-5 py-2.5 text-sm font-semibold text-[#0B0E14] transition-colors duration-150 hover:bg-[#EEB952] active:bg-[#D59729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C] whitespace-nowrap shrink-0"
               >
-                Jouer à la démo
+                Jouer à la démo 3D
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
