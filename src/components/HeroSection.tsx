@@ -19,22 +19,22 @@ const PREVIEW_PIECES: PreviewPieceOption[] = [
   {
     id: 'bombardier',
     name: 'Bombardier',
-    note: 'Frappe en X : fort impact central + 4 diagonales adjacentes.',
+    note: 'Bombe en X (CD 7 actions) : élimine au centre, élimine les Dummies et étourdit en diagonale.',
   },
   {
     id: 'revelateur',
     name: 'Révélateur',
-    note: 'Retire physiquement les caches en zone 3 × 3 pendant 2 tours.',
+    note: 'Retire physiquement le cache d’une seule pièce ennemie dans sa zone 3 × 3 pendant 2 tours.',
   },
   {
     id: 'provocateur',
     name: 'Provocateur',
-    note: 'Retire définitivement son cache pour détourner les capacités offensives.',
+    note: 'Usage unique : se démasque pour rediriger les capacités offensives adverses au prochain tour.',
   },
   {
     id: 'dummy',
     name: 'Dummy',
-    note: 'Leurre pur (jusqu’à 3 par armée) indiscernable d’une pièce spéciale.',
+    note: 'Pièce de base sans capacité (3 max au départ) : avance, recule, bouge latéralement, capture en diagonale.',
   },
 ];
 
@@ -109,9 +109,9 @@ export function HeroSection() {
 
               <p className="mt-6 max-w-xl text-base leading-relaxed text-[#9AA5B8] sm:text-lg">
                 Dans <span className="font-semibold text-[#F3F5F8]">Blind War</span>, deux armées
-                secrètes s’affrontent sur un plateau de 81 cases. Pas de Roi, pas de hasard :
-                chaque camp voit ses propres emblèmes pendant que les pièces adverses demeurent
-                masquées. Pour l’emporter, il faut capturer toutes les pièces ennemies.
+                secrètes s’affrontent sur un plateau de 81 cases. On voit les pièces adverses, mais
+                pas ce qu’elles sont : chaque camp connaît ses propres pions pendant que l’armée
+                ennemie demeure masquée. Pour gagner, il faut capturer toutes les pièces adverses.
               </p>
 
               {/* Bandeau d'accroches secondaires rotatives + sélection manuelle */}

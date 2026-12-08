@@ -41,15 +41,23 @@ function getHighlightClasses(highlight: BoardCellHighlight | undefined): string 
     case 'reveal-zone':
       return 'bg-[#38BDF8]/[0.16] ring-1 ring-inset ring-[#38BDF8]/55';
     case 'wall':
-      return 'bg-[#E5A93C]/[0.2] ring-1 ring-inset ring-[#E5A93C]/70';
+      return 'bg-[#E5A93C]/[0.22] ring-1 ring-inset ring-[#E5A93C]/75';
+    case 'maison-wall':
+      return 'bg-[#E5A93C]/[0.26] ring-2 ring-inset ring-[#E5A93C]/85';
     case 'phantom-path':
       return 'bg-[#38BDF8]/[0.14] ring-1 ring-inset ring-[#38BDF8]/60';
+    case 'sniper-blocked':
+      return 'bg-[#F43F5E]/[0.12] ring-1 ring-inset ring-[#F43F5E]/45';
     case 'bomb-center':
       return 'bg-[#F43F5E]/[0.32] ring-2 ring-inset ring-[#F43F5E]';
     case 'bomb-diagonal':
       return 'bg-[#F43F5E]/[0.15] ring-1 ring-inset ring-[#F43F5E]/60';
     case 'bomb-safe':
       return 'bg-white/[0.03] ring-1 ring-inset ring-white/[0.14]';
+    case 'trap':
+      return 'bg-[#E5A93C]/[0.16] ring-1 ring-inset ring-[#E5A93C]/70';
+    case 'guard-zone':
+      return 'bg-[#38BDF8]/[0.11] ring-1 ring-inset ring-[#38BDF8]/40';
     case 'provoke-source':
       return 'bg-[#F43F5E]/[0.24] ring-2 ring-inset ring-[#F43F5E]/90';
     case 'provoke-redirect':
@@ -68,21 +76,29 @@ function describeHighlight(highlight: BoardCellHighlight | undefined): string | 
     case 'deploy-p2':
       return 'Zone de déploiement initial — Camp Joueur 2 (2 premières rangées).';
     case 'reveal-zone':
-      return 'Zone 3 × 3 du Révélateur : les caches physiques ennemis sont retirés pendant 2 tours (du propriétaire affecté).';
+      return 'Zone 3 × 3 autour du Révélateur : permet de retirer physiquement le cache d’une seule pièce ennemie choisie pendant 2 tours (CD de 5 actions après la fin).';
     case 'wall':
-      return 'Mur érigé par le Builder : bloque les déplacements classiques, mais traversable passivement par le Phantom.';
+      return 'Mur normal du Builder (1 seul actif à la fois, dure 5 actions de joueurs) : bloque déplacements, attaques et tirs du Sniper ; traversable passivement par le Phantom ; destructible si visé directement par le Bombardier.';
+    case 'maison-wall':
+      return 'Mur de l’Ultime Maison du Builder (4 murs autour d’un allié, dure 7 actions de joueurs) : le Bombardier doit viser et détruire chaque mur individuellement.';
     case 'phantom-path':
-      return 'Trajectoire d’infiltration du Phantom à travers le mur.';
+      return 'Traversée spectrale passive du Phantom : franchit le mur sans annonce verbale en consommant son action de déplacement.';
+    case 'sniper-blocked':
+      return 'Ligne de tir du Sniper totalement bloquée par le mur du Builder.';
     case 'bomb-center':
-      return 'Centre de la frappe en X du Bombardier : impact principal (plus fort que les diagonales).';
+      return 'Case centrale de la Bombe : élimine la pièce si non protégée ; brise la protection sinon (la cible survit).';
     case 'bomb-diagonal':
-      return 'Case diagonale adjacente de la zone en X du Bombardier : impact secondaire.';
+      return 'Case diagonale de la Bombe en X : élimine un Dummy, étourdit un personnage non protégé, brise une protection sans étourdir, et affecte aussi les alliés (tir ami).';
     case 'bomb-safe':
-      return 'Case orthogonale adjacente au centre : totalement épargnée par la zone en X du Bombardier.';
+      return 'Case orthogonale adjacente au centre : totalement épargnée par l’explosion en X du Bombardier.';
+    case 'trap':
+      return 'Piège du Piégeur (1 actif max, petit rond illustré visible des deux joueurs) : déclenché par alliés comme ennemis, annulé et consommé par une Protection, destructible par le Bombardier (même en diagonale) ou Escanor.';
+    case 'guard-zone':
+      return 'Zone 3 × 3 autour du Gardien : peut protéger une pièce alliée (y compris lui-même) pendant 3 tours du protégé (CD 7 actions après disparition).';
     case 'provoke-source':
-      return 'Position du Provocateur : cache retiré définitivement, attire les capacités offensives adverses.';
+      return 'Position du Provocateur (usage unique) : démasqué lors de l’activation, redirige vers lui les capacités offensives activables adverses durant le prochain tour ennemi.';
     case 'provoke-redirect':
-      return 'Trajectoire offensive détournée vers le Provocateur.';
+      return 'Capacité offensive activable détournée vers le Provocateur (annulée s’il est hors portée normale).';
   }
 }
 
@@ -146,9 +162,9 @@ export function TacticalBoardSimulator() {
               Ressentez l’asymétrie de l’information
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#9AA5B8]">
-              Changez de perspective entre Joueur 1, Joueur 2 et Arbitre, puis parcourez cinq
-              situations tactiques fidèles aux règles établies. Cliquez sur n’importe quelle case
-              pour inspecter son statut.
+              Changez de perspective entre Joueur 1, Joueur 2 et Arbitre, puis parcourez six
+              situations tactiques conformes au document de référence v1.0. Cliquez sur n’importe
+              quelle case pour inspecter son statut.
             </p>
           </div>
 
@@ -295,7 +311,7 @@ export function TacticalBoardSimulator() {
                         pieceVisible
                           ? `${piece.characterName} (${piece.owner === 'player1' ? 'Joueur 1' : 'Joueur 2'})`
                           : `Pièce masquée (${piece.owner === 'player1' ? 'Joueur 1' : 'Joueur 2'})`
-                      }`
+                      }${piece.isProtected ? ' — Protégée' : ''}`
                     : `Case ${coordLabel}${highlight?.label ? ` — ${highlight.label}` : ''}`;
 
                   return (
@@ -311,9 +327,20 @@ export function TacticalBoardSimulator() {
                         isSelected ? 'z-10 ring-2 ring-inset ring-[#F3F5F8]' : 'hover:bg-white/[0.06]'
                       }`}
                     >
-                      {/* Étiquette de zone discrète si la case est vide */}
-                      {!piece && highlight?.label && (
-                        <span className="pointer-events-none font-mono text-[8px] font-medium text-[#F3F5F8]/80 sm:text-[10px]">
+                      {/* Étiquette de zone ou marqueur rond de piège si la case est vide */}
+                      {!piece && highlight?.type === 'trap' && (
+                        <span className="pointer-events-none flex flex-col items-center justify-center">
+                          <span className="h-3.5 w-3.5 rounded-full border-2 border-[#E5A93C] bg-[#0B0E14]/90 sm:h-4 sm:w-4" />
+                          {highlight.label && (
+                            <span className="mt-0.5 font-mono text-[7px] font-medium leading-none text-[#E5A93C] sm:text-[9px]">
+                              {highlight.label}
+                            </span>
+                          )}
+                        </span>
+                      )}
+
+                      {!piece && highlight && highlight.type !== 'trap' && highlight.label && (
+                        <span className="pointer-events-none font-mono text-[8px] font-medium text-[#F3F5F8]/85 sm:text-[10px]">
                           {highlight.label}
                         </span>
                       )}
@@ -329,7 +356,7 @@ export function TacticalBoardSimulator() {
                               : pieceVisible
                                 ? 'border-[#38BDF8]/70 bg-[#162336] text-[#38BDF8]'
                                 : 'border-[#38BDF8]/35 bg-[#0B0E14] text-[#9AA5B8]'
-                          }`}
+                          } ${piece.isProtected ? 'ring-2 ring-[#38BDF8]/90 ring-offset-1 ring-offset-[#0B0E14]' : ''}`}
                         >
                           <TacticalEmblem
                             characterId={pieceVisible ? piece.characterId : 'masked'}
@@ -339,7 +366,7 @@ export function TacticalBoardSimulator() {
                             {pieceVisible ? piece.characterName.slice(0, 6) : 'Masqué'}
                           </span>
 
-                          {/* Repère visuel discret : révélé physiquement vs annonce verbale */}
+                          {/* Repère visuel : révélé physiquement / annonce verbale / protection */}
                           {piece.physicallyRevealed && (
                             <span
                               title="Cache physique retiré"
@@ -350,6 +377,12 @@ export function TacticalBoardSimulator() {
                             <span
                               title="Annonce verbale (cache conservé)"
                               className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#E5A93C]"
+                            />
+                          )}
+                          {piece.isProtected && (
+                            <span
+                              title="Pièce protégée (emplacement connu, identité masquée)"
+                              className="absolute -bottom-0.5 -left-0.5 h-2.5 w-2.5 rounded-full border border-[#0B0E14] bg-[#38BDF8]"
                             />
                           )}
                         </div>
@@ -377,7 +410,11 @@ export function TacticalBoardSimulator() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#E5A93C]" />
-                  Annonce verbale (cache fermé)
+                  Annonce verbale
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
+                  Protection visible
                 </span>
               </div>
             </div>
@@ -421,9 +458,10 @@ export function TacticalBoardSimulator() {
                           : 'font-medium text-[#F43F5E]'
                       }
                     >
-                      {activeScenario.verbalAnnouncement.maskRemainsOn
-                        ? 'Cache physique conservé'
-                        : 'Cache retiré définitivement'}
+                      {activeScenario.verbalAnnouncement.maskStatusLabel ??
+                        (activeScenario.verbalAnnouncement.maskRemainsOn
+                          ? 'Cache physique conservé'
+                          : 'Pion démasqué (cache retiré)')}
                     </span>
                   </div>
                   <p className="mt-2 text-sm italic text-[#F3F5F8]/95">
@@ -506,6 +544,13 @@ export function TacticalBoardSimulator() {
                           </span>
                         </p>
 
+                        {inspectedPiece.isProtected && (
+                          <p className="mt-2 text-xs leading-relaxed text-[#38BDF8]">
+                            {inspectedPieceVisible && inspectedPiece.protectionNote
+                              ? inspectedPiece.protectionNote
+                              : 'Pièce protégée par le Gardien (3 tours du protégé) : l’emplacement protégé est connu, mais l’identité reste masquée.'}
+                          </p>
+                        )}
                         {inspectedPiece.revealReason && inspectedPieceVisible && (
                           <p className="mt-2 text-xs leading-relaxed text-[#38BDF8]">
                             {inspectedPiece.revealReason}

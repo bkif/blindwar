@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
-import { HelpCircle, Search, X } from 'lucide-react';
+import { HelpCircle, Search, X, Zap } from 'lucide-react';
 import {
   CHARACTERS,
   type AccentTone,
+  type CharacterCategory,
   type CharacterSpec,
-  type CharacterStatus,
 } from '../data/blindWarData';
 import { TacticalEmblem } from './TacticalEmblems';
 
-type RosterFilter = 'all' | CharacterStatus;
+type RosterFilter = 'all' | CharacterCategory | 'ultimate';
 
 function getAccentEmblemColor(accent: AccentTone): string {
   switch (accent) {
@@ -23,24 +23,40 @@ function getAccentEmblemColor(accent: AccentTone): string {
   }
 }
 
+function getCategoryLabel(category: CharacterCategory): string {
+  switch (category) {
+    case 'offense':
+      return 'Offensif & Neutralisation';
+    case 'defense':
+      return 'Défense & Contrôle';
+    case 'support':
+      return 'Info, Soutien & Tempo';
+  }
+}
+
 export function CharacterRosterSection() {
   const [filter, setFilter] = useState<RosterFilter>('all');
   const [query, setQuery] = useState('');
 
-  const establishedCount = useMemo(
-    () => CHARACTERS.filter((c) => c.status === 'established').length,
-    [],
-  );
-  const conceptCount = useMemo(
-    () => CHARACTERS.filter((c) => c.status === 'concept').length,
+  const counts = useMemo(
+    () => ({
+      offense: CHARACTERS.filter((c) => c.category === 'offense').length,
+      defense: CHARACTERS.filter((c) => c.category === 'defense').length,
+      support: CHARACTERS.filter((c) => c.category === 'support').length,
+      ultimate: CHARACTERS.filter((c) => c.ultimateStatus === 'defined').length,
+    }),
     [],
   );
 
   const filteredCharacters = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return CHARACTERS.filter((character) => {
-      const matchesStatus = filter === 'all' || character.status === filter;
-      if (!matchesStatus) {
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'ultimate'
+          ? character.ultimateStatus === 'defined'
+          : character.category === filter);
+      if (!matchesFilter) {
         return false;
       }
       if (!normalized) {
@@ -49,7 +65,12 @@ export function CharacterRosterSection() {
       const haystack = [
         character.name,
         character.role,
+        character.abilityName,
+        character.rangeSummary,
+        character.durationCooldownSummary,
+        character.ultimateSummary,
         character.summary,
+        ...(character.ultimateDetails ?? []),
         ...character.establishedMechanics,
         ...character.openQuestions,
       ]
@@ -73,19 +94,18 @@ export function CharacterRosterSection() {
         {/* En-tête de section */}
         <div className="max-w-3xl">
           <p className="text-xs font-medium text-[#E5A93C]">
-            Codex des 16 personnages · État d’avancement transparent
+            Codex des 16 pions · Référentiel v1.0
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F3F5F8] sm:text-4xl">
-            Mécaniques établies et concepts en cours
+            Fiches détaillées des 16 personnages
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[#9AA5B8]">
-            Blind War est activement en conception. Ce codex distingue clairement les{' '}
-            <strong className="font-semibold text-[#F3F5F8]">
-              11 personnages aux capacités définies
-            </strong>{' '}
-            des{' '}
-            <strong className="font-semibold text-[#F3F5F8]">5 concepts en cours</strong>, et
-            signale ouvertement chaque portée, délai ou interaction encore à finaliser.
+            Les 16 pions disposent tous de mécaniques établies dans le document de référence. Chaque
+            fiche distingue clairement les{' '}
+            <strong className="font-semibold text-[#F3F5F8]">règles validées</strong> (portées,
+            cooldowns en actions confondues, Ultimes) des{' '}
+            <strong className="font-semibold text-[#F3F5F8]">points encore à préciser</strong>, sans
+            inventer aucune valeur manquante.
           </p>
         </div>
 
@@ -94,14 +114,16 @@ export function CharacterRosterSection() {
           {/* Onglets de filtre fonctionnels */}
           <div
             role="tablist"
-            aria-label="Filtrer les personnages par statut"
+            aria-label="Filtrer les personnages par catégorie"
             className="inline-flex flex-wrap gap-1 rounded-lg border border-white/[0.08] bg-[#121722] p-1"
           >
             {(
               [
                 { id: 'all', label: `Tous (${CHARACTERS.length})` },
-                { id: 'established', label: `Capacités définies (${establishedCount})` },
-                { id: 'concept', label: `Concepts en cours (${conceptCount})` },
+                { id: 'offense', label: `Offensif (${counts.offense})` },
+                { id: 'defense', label: `Défense (${counts.defense})` },
+                { id: 'support', label: `Soutien & Info (${counts.support})` },
+                { id: 'ultimate', label: `Ultime défini (${counts.ultimate})` },
               ] as const
             ).map((tab) => {
               const active = filter === tab.id;
@@ -127,7 +149,7 @@ export function CharacterRosterSection() {
           {/* Champ de recherche */}
           <div className="relative w-full lg:w-80">
             <label htmlFor="character-search" className="sr-only">
-              Rechercher un personnage ou une mécanique
+              Rechercher un personnage, une capacité ou un cooldown
             </label>
             <Search
               aria-hidden="true"
@@ -138,7 +160,7 @@ export function CharacterRosterSection() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher un personnage, mur, X…"
+              placeholder="Rechercher un pion, mur, piège…"
               className="h-11 w-full rounded-lg border border-white/[0.1] bg-[#121722] pl-10 pr-10 text-sm text-[#F3F5F8] placeholder:text-[#9AA5B8]/70 transition-colors focus:border-[#E5A93C]/70 focus:outline-none"
             />
             {query.length > 0 && (
@@ -156,7 +178,7 @@ export function CharacterRosterSection() {
 
         {/* Compteur de résultats */}
         <p className="mt-5 font-mono text-xs tabular-nums text-[#9AA5B8]">
-          {filteredCharacters.length} personnage{filteredCharacters.length > 1 ? 's' : ''} affiché
+          {filteredCharacters.length} pion{filteredCharacters.length > 1 ? 's' : ''} affiché
           {filteredCharacters.length > 1 ? 's' : ''} sur {CHARACTERS.length}
         </p>
 
@@ -167,8 +189,8 @@ export function CharacterRosterSection() {
               Aucun personnage ne correspond à votre recherche
             </p>
             <p className="mt-2 text-sm text-[#9AA5B8]">
-              Essayez un autre mot-clé (ex. Révélateur, Phantom, mur, ultime) ou réinitialisez les
-              filtres.
+              Essayez un autre mot-clé (ex. Révélateur, Shuriken, Maison, piège, 7 actions) ou
+              réinitialisez les filtres.
             </p>
             <button
               type="button"
@@ -191,12 +213,10 @@ export function CharacterRosterSection() {
 }
 
 function CharacterCard({ character }: { character: CharacterSpec }) {
-  const isEstablished = character.status === 'established';
-
   return (
     <article className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121722] p-6 transition-colors duration-150 hover:border-white/[0.16]">
       <div>
-        {/* En-tête sans pillules : emblème + titre + métadonnées texte propre */}
+        {/* En-tête : emblème + titre + rôle */}
         <div className="flex items-start gap-4">
           <div
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-[#0B0E14] ${getAccentEmblemColor(character.accent)}`}
@@ -209,8 +229,8 @@ function CharacterCard({ character }: { character: CharacterSpec }) {
               {character.name}
             </h3>
             <p className="mt-1 text-xs leading-snug text-[#9AA5B8]">
-              <span className={isEstablished ? 'font-medium text-[#38BDF8]' : 'font-medium text-[#E5A93C]'}>
-                {isEstablished ? 'Mécanique établie' : 'Concept en cours de finalisation'}
+              <span className="font-medium text-[#38BDF8]">
+                {getCategoryLabel(character.category)}
               </span>
               <span aria-hidden="true" className="mx-1.5 text-white/25">
                 ·
@@ -229,11 +249,39 @@ function CharacterCard({ character }: { character: CharacterSpec }) {
           {character.summary}
         </p>
 
-        {/* Points établis / orientation */}
+        {/* Fiche synthétique Portée / Durée & CD / Ultime (Section 11) */}
+        <dl className="mt-4 grid grid-cols-1 gap-2 rounded-lg border border-white/[0.07] bg-[#0B0E14]/70 p-3 text-xs">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="shrink-0 text-[#9AA5B8]">Capacité</dt>
+            <dd className="text-right font-medium text-[#F3F5F8]">{character.abilityName}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-white/[0.05] pt-2">
+            <dt className="shrink-0 text-[#9AA5B8]">Portée</dt>
+            <dd className="text-right text-[#F3F5F8]/90">{character.rangeSummary}</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-white/[0.05] pt-2">
+            <dt className="shrink-0 text-[#9AA5B8]">Durée / CD</dt>
+            <dd className="text-right font-mono text-[11px] text-[#E5A93C]">
+              {character.durationCooldownSummary}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-white/[0.05] pt-2">
+            <dt className="shrink-0 text-[#9AA5B8]">Ultime</dt>
+            <dd
+              className={`text-right font-medium ${
+                character.ultimateStatus === 'defined'
+                  ? 'text-[#E5A93C]'
+                  : 'text-[#9AA5B8]'
+              }`}
+            >
+              {character.ultimateSummary}
+            </dd>
+          </div>
+        </dl>
+
+        {/* Règles connues */}
         <div className="mt-5 border-t border-white/[0.07] pt-4">
-          <h4 className="text-xs font-semibold text-[#F3F5F8]">
-            {isEstablished ? 'Éléments établis' : 'Orientation actuelle'}
-          </h4>
+          <h4 className="text-xs font-semibold text-[#F3F5F8]">Règles connues</h4>
           <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[#F3F5F8]/90">
             {character.establishedMechanics.map((item) => (
               <li key={item} className="flex items-start gap-2">
@@ -246,14 +294,35 @@ function CharacterCard({ character }: { character: CharacterSpec }) {
             ))}
           </ul>
         </div>
+
+        {/* Encart Ultime défini si présent (Builder & Assassin/Ninja) */}
+        {character.ultimateDetails && character.ultimateDetails.length > 0 && (
+          <div className="mt-4 rounded-lg border border-[#E5A93C]/30 bg-[#E5A93C]/[0.07] p-3.5">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#E5A93C]">
+              <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Ultime : {character.ultimateSummary}</span>
+            </p>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#F3F5F8]/90">
+              {character.ultimateDetails.map((detail) => (
+                <li key={detail} className="flex items-start gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#E5A93C]"
+                  />
+                  <span>{detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
-      {/* Encart honnête sur les paramètres ouverts / à définir */}
+      {/* Encart honnête sur les points encore à préciser */}
       {character.openQuestions.length > 0 && (
         <div className="mt-5 rounded-lg border border-white/[0.08] bg-[#0B0E14]/80 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-medium text-[#E5A93C]">
             <HelpCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Paramètres ouverts / à définir</span>
+            <span>À préciser</span>
           </p>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#9AA5B8]">
             {character.openQuestions.map((question) => (
