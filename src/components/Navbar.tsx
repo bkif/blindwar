@@ -9,7 +9,7 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { href: '#concept', label: 'Concept' },
   { href: '#regles', label: 'Règles' },
-  { href: '#demo', label: 'Démo jouable' },
+  { href: '#demo', label: 'Démo 3D' },
   { href: '#simulateur', label: 'Scénarios' },
   { href: '#personnages', label: 'Personnages' },
   { href: '#bande-annonce', label: 'Bande-Annonce' },
@@ -51,7 +51,7 @@ export function Navbar() {
             href="#demo"
             className="hidden sm:inline-flex items-center justify-center rounded-md bg-[#E5A93C] px-4 py-2 text-sm font-semibold text-[#0B0E14] transition-colors duration-150 hover:bg-[#EEB952] active:bg-[#D59729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C] whitespace-nowrap shrink-0"
           >
-            Jouer à la démo
+            Jouer en 3D
           </a>
 
           <button

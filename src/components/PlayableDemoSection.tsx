@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   Bot,
+  Box,
   Crosshair,
   Eye,
   EyeOff,
   Footprints,
+  Grid2X2,
   HelpCircle,
   MessageSquare,
   RotateCcw,
@@ -16,6 +18,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { TacticalBoard3D } from './TacticalBoard3D';
 import {
   BOARD_COLUMNS,
   BOARD_ROWS,
@@ -72,6 +75,7 @@ function coordKey(row: number, col: number): string {
 }
 
 export function PlayableDemoSection() {
+  const [boardView, setBoardView] = useState<'3d' | '2d'>('3d');
   const [playMode, setPlayMode] = useState<DemoPlayMode>('ai');
   const [preset, setPreset] = useState<DemoPreset>('skirmish8');
   const [gameState, setGameState] = useState<DemoGameState>(() =>
@@ -327,20 +331,54 @@ export function PlayableDemoSection() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-[#E5A93C]">
-              Démo interactive jouable · Prototype v1.0
+              Démo interactive 3D & 2D · Prototype v1.0
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F3F5F8] sm:text-4xl">
-              Jouez une partie de Blind War en direct
+              Jouez à Blind War sur plateau 3D en direct
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#9AA5B8]">
-              Affrontez l’IA tactique ou un ami sur le même écran. Les pièces adverses sont
-              masquées : utilisez le Révélateur pour débloquer le Sniper et l’Assassin, bâtissez
-              des murs, posez des pièges et déduisez l’armée ennemie grâce aux annonces verbales.
+              Faites pivoter le plateau 9 × 9 en 3D et observez les caches physiques des pions
+              adverses : utilisez le Révélateur pour démasquer une cible, bâtissez des murs 3D,
+              posez des pièges visibles et déduisez l’armée ennemie.
             </p>
           </div>
 
           {/* Contrôles de partie */}
           <div className="flex flex-wrap items-center gap-2.5">
+            {/* Sélecteur 3D / 2D */}
+            <div
+              role="group"
+              aria-label="Choisir l'affichage 3D ou 2D du plateau"
+              className="inline-flex rounded-lg border border-white/[0.09] bg-[#121722] p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={boardView === '3d'}
+                onClick={() => setBoardView('3d')}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+                  boardView === '3d'
+                    ? 'bg-[#38BDF8] text-[#0B0E14]'
+                    : 'text-[#9AA5B8] hover:text-[#F3F5F8]'
+                }`}
+              >
+                <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                3D
+              </button>
+              <button
+                type="button"
+                aria-pressed={boardView === '2d'}
+                onClick={() => setBoardView('2d')}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+                  boardView === '2d'
+                    ? 'bg-[#38BDF8] text-[#0B0E14]'
+                    : 'text-[#9AA5B8] hover:text-[#F3F5F8]'
+                }`}
+              >
+                <Grid2X2 className="h-3.5 w-3.5" aria-hidden="true" />
+                2D
+              </button>
+            </div>
+
             {/* Mode Solo / Local */}
             <div
               role="group"
@@ -539,17 +577,37 @@ export function PlayableDemoSection() {
               </div>
             )}
 
-            {/* Coordonnées colonnes */}
-            <div className="mb-1.5 grid grid-cols-[20px_1fr] items-center gap-1.5 sm:grid-cols-[24px_1fr]">
-              <div aria-hidden="true" />
-              <div className="grid grid-cols-9 text-center font-mono text-[10px] text-[#9AA5B8]/80 sm:text-xs">
-                {BOARD_COLUMNS.map((c) => (
-                  <span key={c}>{c}</span>
-                ))}
-              </div>
-            </div>
+            {boardView === '3d' ? (
+              <TacticalBoard3D
+                gameState={gameState}
+                activeViewer={activeViewer}
+                refereePeek={refereePeek}
+                privacyCurtainActive={privacyCurtainFor !== null && !refereePeek}
+                selectedPieceId={selectedPieceId}
+                legalMoveSet={legalMoveSet}
+                abilityTargetSet={abilityTargetSet}
+                ultimateTargetSet={ultimateTargetSet}
+                previewCenterSet={previewArea.centerSet}
+                previewSecondarySet={previewArea.secondarySet}
+                lastEffectSet={lastEffectSet}
+                deductionNotes={deductionNotes}
+                onCellClick={handleCellClick}
+                onCellHover={setHoveredCoord}
+                onWebGLError={() => setBoardView('2d')}
+              />
+            ) : (
+              <>
+                {/* Coordonnées colonnes */}
+                <div className="mb-1.5 grid grid-cols-[20px_1fr] items-center gap-1.5 sm:grid-cols-[24px_1fr]">
+                  <div aria-hidden="true" />
+                  <div className="grid grid-cols-9 text-center font-mono text-[10px] text-[#9AA5B8]/80 sm:text-xs">
+                    {BOARD_COLUMNS.map((c) => (
+                      <span key={c}>{c}</span>
+                    ))}
+                  </div>
+                </div>
 
-            {/* Grille 9 × 9 */}
+                {/* Grille 9 × 9 */}
             <div className="grid grid-cols-[20px_1fr] items-stretch gap-1.5 sm:grid-cols-[24px_1fr]">
               <div className="grid grid-rows-9 items-center text-right font-mono text-[10px] tabular-nums text-[#9AA5B8]/80 sm:text-xs">
                 {BOARD_ROWS.map((r) => (
@@ -734,6 +792,8 @@ export function PlayableDemoSection() {
                 })}
               </div>
             </div>
+              </>
+            )}
 
             {/* Légende compacte */}
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.07] pt-3 text-[11px] text-[#9AA5B8]">
